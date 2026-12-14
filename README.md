@@ -9,26 +9,24 @@ Traffic engineers can't count cars on every road. FlowSense uses the roads you *
 elimination (fractions, never floating point), says whether there is **one**, **no**, or **infinitely many**
 solutions, and then **verifies** the answer by substituting it back into every junction equation.
 
-## What's in this repository
-
-This repository currently holds the **built app**: `index.html` is the whole of FlowSense in one
-self-contained file (React + TypeScript + Vite, bundled with all scripts, styles and fonts inlined).
-It needs no server and works offline.
-
-```
-index.html     the complete built app (open it in any browser)
-favicon.svg    tab icon
-vercel.json    static hosting settings (no build step)
-```
-
-The full source (React + TypeScript + Vite, `src/lib` solver and `src/components` UI) will replace the
-built file in a later commit. Its layout is described under "Source layout" below.
-
 ## Run it
 
-- Online: open the live link above.
-- Offline: download `index.html` and double-click it.
-- Locally with a server: `npx serve .` and open the printed address.
+- **Online:** open the live link above.
+- **Locally (Node 20+):**
+
+  ```bash
+  npm install
+  npm run dev           # http://localhost:5173
+  npm test              # 14 acceptance + edge-case tests in the terminal
+  npm run build         # production build → dist/  (what Vercel deploys)
+  npm run build:single  # whole app in ONE offline HTML file → dist-single/index.html
+  ```
+
+## Tech stack
+
+React 19 + TypeScript + Vite · Tailwind CSS + shadcn-style Radix components · React Flow (`@xyflow/react`)
+for the road-network editor · **fraction.js** for exact rational arithmetic (no floating point in the solver) ·
+KaTeX for equations · localStorage for saving. No backend: everything runs in the browser.
 
 ## How to demo (2 minutes)
 
@@ -57,23 +55,35 @@ Why "no solution" is explained exactly: group junctions linked by **unknown** ro
 road to the outside can't absorb any imbalance, so its counted inflow must equal its counted outflow. The
 system is solvable **if and only if** every such group balances. FlowSense names each one that doesn't.
 
-## Source layout (coming in a later commit)
+## Project structure
 
 ```
-src/lib/            pure TypeScript, no React (unit-testable)
-  network.ts        types (Junction, Road), exact number parsing, safe JSON import
-  equations.ts      one equation per junction: Σin − Σout = 0 → augmented matrix [A | b]
-  solver.ts         Gaussian elimination to RREF with fraction.js, every row op logged as a step
-  analysis.ts       rank test (Rouché–Capelli), parametric solution, contradiction explanation,
-                    verification, physical reality check, feasible interval for t
-  validate.ts       input errors / warnings, connected sub-networks
-  presets.ts        the five demo networks
-  selftest.ts       acceptance + edge-case tests (Self-Tests dialog and `npm test`)
-src/components/     React UI (React Flow canvas, table mode, KaTeX equations, results)
+index.html                  Vite entry page
+src/
+  main.tsx                  React entry, error boundary, toasts
+  App.tsx                   layout: editor | equations | results, auto-solve (300 ms debounce)
+  index.css                 Tailwind + global styles
+  lib/                      pure TypeScript, no React (unit-testable)
+    network.ts              types (Junction, Road), exact number parsing, safe JSON import
+    equations.ts            one equation per junction: Σin − Σout = 0 → augmented matrix [A | b]
+    solver.ts               Gaussian elimination to RREF with fraction.js, every row op logged as a step
+    analysis.ts             rank test (Rouché–Capelli), parametric solution, contradiction explanation,
+                            verification, physical reality check, feasible interval for t
+    validate.ts             input errors / warnings, connected sub-networks
+    presets.ts              the five demo networks (also the acceptance tests)
+    selftest.ts             acceptance + edge-case tests (Self-Tests dialog and `npm test`)
+    format.ts · view.ts · layout.ts · storage.ts · utils.ts   display, layout and storage helpers
+  state/useNetwork.ts       network state and edit actions
+  components/
+    editor/                 React Flow canvas, table mode, road/junction panels
+    EquationsPanel.tsx      live KaTeX equations, matrix, step-by-step RREF
+    ResultsPanel.tsx        verdict, flows, sliders, verification, physical checks, insights
+    Dialogs.tsx             How it works, Self-tests, Save, Load
+    ui/                     shadcn-style Radix components (button, card, dialog, tabs, …)
+scripts/selftest.ts         runs the self-tests from the command line
+public/favicon.svg          tab icon
+vercel.json                 Vercel build settings (npm run build → dist/)
 ```
-
-Once the source is in: `npm install`, `npm run dev`, `npm test` (14 tests), `npm run build` (output `dist/`).
-Requires Node 20+.
 
 ## Team
 

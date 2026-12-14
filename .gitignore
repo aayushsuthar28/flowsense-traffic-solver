@@ -1,5 +1,15 @@
+# dependencies and build output
 node_modules/
 dist/
+dist-ssr/
 dist-single/
+*.tsbuildinfo
+
+# local / tooling
 .vercel/
+*.local
+*.log
 .DS_Store
+.idea/
+.vscode/*
+!.vscode/extensions.json
