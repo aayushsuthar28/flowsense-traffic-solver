@@ -2,7 +2,7 @@
 
 **FAST Batch Entrance Hackathon · Group H · Problem: City Traffic Flow Solver**
 
-Live app: _link added after deployment_
+**Live app: https://flowsense-traffic-solver.vercel.app/** (deployed on Vercel, redeploys on every push to `main`)
 
 Traffic engineers can't count cars on every road. FlowSense uses the roads you **did** count, turns
 "vehicles in = vehicles out" at every junction into a linear system, solves it **exactly** with Gaussian
